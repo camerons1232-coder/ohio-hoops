@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohio Hoops Index</title>
+<style>
+:root{--ink:#1d2430;--muted:#5d6878;--line:#e3e7ee;--bg:#f6f7f9;--card:#fff;--accent:#b3122e;--accent-soft:#fbe9ec;--win:#1f7a3f;--loss:#a3262a;--chip:#eef1f5}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+header{background:#151b26;color:#fff}
+.bar{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;letter-spacing:.2px}
+.brand span{color:#ff6b81}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.8px;background:#2a3344;padding:2px 8px;border-radius:10px;color:#c9d2e0}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button,.seg button{background:transparent;border:1px solid transparent;color:#c9d2e0;padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:#fff;color:#151b26;font-weight:600}
+.seg{display:flex;background:#2a3344;border-radius:8px;padding:2px}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.demo{background:#fff4d6;color:#6b4e00;border-bottom:1px solid #f0dc9c;font-size:13px}
+.demo .bar{padding:8px 16px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.filters label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:120px}
+input[type=search]{min-width:180px}
+.clear{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.card h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 small{color:var(--muted);font-weight:400}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc;position:sticky;top:0;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.sorted{color:var(--accent)}
+tr:hover td{background:#fafbfd}
+.team{font-weight:600;cursor:pointer;text-decoration:none}
+.team:hover{color:var(--accent);text-decoration:underline}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+.chip{display:inline-block;background:var(--chip);border-radius:10px;padding:1px 8px;font-size:12px;color:var(--muted);margin-right:4px}
+.W{color:var(--win);font-weight:700}.L{color:var(--loss);font-weight:700}
+.l5 b{display:inline-block;width:14px;text-align:center;font-size:11px}
+.datenav{display:flex;align-items:center;gap:8px}
+.datenav button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;padding:12px}
+.game{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.game .row{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.game .row .score{font-variant-numeric:tabular-nums;font-weight:700}
+.game .row.lost .score,.game .row.lost .team{color:var(--muted);font-weight:500}
+.game .meta{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;gap:8px}
+.prob{display:inline-block;height:6px;border-radius:3px;background:var(--accent-soft);width:70px;vertical-align:middle;position:relative;overflow:hidden}
+.prob i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px 14px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat .k{font-size:12px;color:var(--muted)}.stat .v{font-size:20px;font-weight:700}
+.about{padding:6px 16px 14px;max-width:820px}
+.about p{margin:10px 0}
+.empty{padding:24px;color:var(--muted);text-align:center}
+footer{max-width:1180px;margin:0 auto;padding:4px 16px 30px;color:var(--muted);font-size:12px}
+@media (max-width:640px){nav{margin-left:0;width:100%}.games{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">Ohio Hoops <span>Index</span></div><span class="tag">Unofficial</span>
+  <div class="seg" id="gender"><button data-g="boys">Boys</button><button data-g="girls">Girls</button></div>
+  <nav id="tabs"><button data-v="rankings">Rankings</button><button data-v="scores">Scores</button><button data-v="about">How It Works</button></nav>
+</div></header>
+<div class="demo" id="demo" hidden><div class="bar">Demo data: a made-up league of invented schools, built to show the layout. No real teams or scores.</div></div>
+<main>
+  <div class="filters" id="filters">
+    <label>Division<select id="f-div"></select></label>
+    <label>Region<select id="f-reg"></select></label>
+    <label>DAB<select id="f-dab"></select></label>
+    <label>District<select id="f-dist"></select></label>
+    <label>Search<input type="search" id="f-q" placeholder="School name"></label>
+    <button class="clear" id="f-clear">Clear filters</button>
+  </div>
+  <div id="view"></div>
+</main>
+<footer id="foot"></footer>
+
+<script src="data/boys.js"></script>
+<script src="data/girls.js"></script>
+<script>
+(function(){
+"use strict";
+const DIVS=["I","II","III","IV","V","VI","VII"];
+const DABS=["Central","East","Northeast","Northwest","Southeast","Southwest"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- data ----------
+const DATA={};
+for(const g of ["boys","girls"]){
+  const raw=(window.OHI||{})[g]; if(!raw) continue;
+  const teams={};
+  for(const row of raw.teams){const t={};raw.keys.forEach((k,i)=>t[k]=row[i]);teams[t.team_id]=t;}
+  const games=raw.games.map(r=>({date:r[0],h:r[1],a:r[2],hs:r[3],as:r[4],n:!!r[5]}));
+  const byTeam={},byDate={};
+  for(const gm of games){(byTeam[gm.h]=byTeam[gm.h]||[]).push(gm);(byTeam[gm.a]=byTeam[gm.a]||[]).push(gm);(byDate[gm.date]=byDate[gm.date]||[]).push(gm);}
+  DATA[g]={...raw,teams,games,byTeam,byDate,dates:Object.keys(byDate).sort()};
+}
+
+function phi(x){ // standard normal CDF (Abramowitz-Stegun 7.1.26)
+  const t=1/(1+0.3275911*Math.abs(x)/Math.SQRT2);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x/2);
+  return x>=0?(1+y)/2:(1-y)/2;
+}
+function predict(D,gm){const s=D.teams[gm.h].rating-D.teams[gm.a].rating+(gm.n?0:D.model.hca);return{spread:s,p:phi(s/D.model.sigma)};}
+
+// ---------- state in the URL hash ----------
+const S={v:"rankings",g:"boys",div:"",reg:"",dab:"",dist:"",q:"",d:"",t:"",sort:"rating",dir:-1};
+function readHash(){
+  const h=location.hash.replace(/^#\/?/,"");const [path,qs]=h.split("?");
+  const parts=(path||"").split("/");
+  S.v=parts[0]||"rankings";S.t=S.v==="team"?decodeURIComponent(parts[1]||""):"";
+  const p=new URLSearchParams(qs||"");
+  for(const k of ["g","div","reg","dab","dist","q","d","sort"]) S[k]=p.get(k)||(k==="g"?"boys":k==="sort"?"rating":"");
+  S.dir=p.get("dir")==="1"?1:-1;
+  if(!DATA[S.g]) S.g=Object.keys(DATA)[0];
+}
+function writeHash(){
+  const p=new URLSearchParams();
+  for(const k of ["g","div","reg","dab","dist","q","d"]) if(S[k]) p.set(k,S[k]);
+  if(S.v==="rankings"&&S.sort!=="rating"){p.set("sort",S.sort);} if(S.v==="rankings"&&S.dir===1)p.set("dir","1");
+  const path=S.v==="team"?"team/"+encodeURIComponent(S.t):S.v;
+  const h="#/"+path+(p.toString()?"?"+p:"");
+  if(location.hash!==h) location.hash=h; else render();
+}
+window.addEventListener("hashchange",()=>{readHash();render();});
+
+// ---------- filters ----------
+function opts(sel,list,val,all){sel.innerHTML=`<option value="">${all}</option>`+list.map(x=>`<option${x===val?" selected":""} value="${esc(x)}">${esc(x)}</option>`).join("");}
+function syncFilters(D){
+  const ms=Object.values(D.teams).filter(t=>t.member);
+  const regs=[...new Set(ms.filter(t=>!S.div||t.division===S.div).map(t=>t.region))].sort((a,b)=>a-b);
+  if(S.reg&&!regs.includes(S.reg)) S.reg="";
+  const dists=[...new Set(ms.filter(t=>(!S.div||t.division===S.div)&&(!S.dab||t.dab===S.dab)&&(!S.reg||t.region===S.reg)).map(t=>t.district))].sort();
+  if(S.dist&&!dists.includes(S.dist)) S.dist="";
+  opts($("#f-div"),DIVS,S.div,"All divisions");
+  [...$("#f-div").options].forEach(o=>{if(o.value)o.textContent="Division "+o.value;});
+  opts($("#f-reg"),regs,S.reg,"All regions");
+  [...$("#f-reg").options].forEach(o=>{if(o.value)o.textContent="Region "+o.value;});
+  opts($("#f-dab"),DABS,S.dab,"All DABs");
+  opts($("#f-dist"),dists,S.dist,S.div?"All districts":"Pick a division");
+  $("#f-dist").disabled=!S.div&&!S.dab;
+  $("#f-q").value=S.q;
+  $("#filters").style.display=(S.v==="about"||S.v==="team")?"none":"flex";
+}
+function match(t){
+  if(!t||!t.member) return false;
+  return (!S.div||t.division===S.div)&&(!S.reg||t.region===S.reg)&&(!S.dab||t.dab===S.dab)&&(!S.dist||t.district===S.dist)
+    &&(!S.q||t.school.toLowerCase().includes(S.q.toLowerCase()));
+}
+for(const [id,key] of [["#f-div","div"],["#f-reg","reg"],["#f-dab","dab"],["#f-dist","dist"]])
+  $(id).addEventListener("change",e=>{S[key]=e.target.value;writeHash();});
+let qTimer;$("#f-q").addEventListener("input",e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{S.q=e.target.value.trim();writeHash();},250);});
+$("#f-clear").addEventListener("click",()=>{S.div=S.reg=S.dab=S.dist=S.q="";writeHash();});
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{S.v=b.dataset.v;writeHash();}));
+document.querySelectorAll("#gender button").forEach(b=>b.addEventListener("click",()=>{S.g=b.dataset.g;S.dist="";if(S.v==="team")S.v="rankings";writeHash();}));
+document.addEventListener("click",e=>{const a=e.target.closest("[data-team]");if(a){e.preventDefault();S.v="team";S.t=a.dataset.team;writeHash();window.scrollTo(0,0);}});
+
+// ---------- helpers ----------
+const rec=t=>`${t.w}-${t.l}`;
+const fmt=(x,d=1)=>x==null?"":(x>0?"+":"")+Number(x).toFixed(d);
+const teamLink=(t,extra="")=>`<a class="team" href="#" data-team="${esc(t.team_id)}">${esc(t.school)}</a>${extra}`;
+const l5=s=>`<span class="l5">${[...(s||"")].map(c=>`<b class="${c}">${c}</b>`).join("")}</span>`;
+function niceDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function filterLabel(){
+  const bits=[];if(S.div)bits.push("Division "+S.div);if(S.reg)bits.push("Region "+S.reg);if(S.dab)bits.push(S.dab+" DAB");if(S.dist)bits.push(S.dist);if(S.q)bits.push(`"${S.q}"`);
+  return bits.length?bits.join(" · "):"Statewide";
+}
+
+// ---------- views ----------
+const COLS=[
+  ["rk","Rk","num"],["school","Team",""],["division","Div",""],["district","District","hide-sm"],["region","Reg","num hide-sm"],
+  ["w","W-L","num"],["rating","Rating","num"],["sos","SOS","num hide-sm"],["proj_w","Proj","num"],["last5","Last 5","hide-sm"],["rank_state","State","num"]];
+function viewRankings(D){
+  let list=Object.values(D.teams).filter(match).sort((a,b)=>b.rating-a.rating);
+  list.forEach((t,i)=>t.rk=i+1);
+  if(S.sort!=="rating"){const k=S.sort;list=[...list].sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return (typeof x==="string"?x.localeCompare(y):x-y)*S.dir;});}
+  else if(S.dir===1) list.reverse();
+  const head=COLS.map(([k,l,c])=>`<th class="${c}${S.sort===k?" sorted":""}" data-sort="${k}">${l}</th>`).join("");
+  const body=list.map(t=>`<tr><td class="num">${t.rk}</td><td>${teamLink(t)} <span class="sub hide-sm">${esc(t.conference)}</span></td><td>${t.division}</td>
+    <td class="hide-sm">${esc(t.district)}</td><td class="num hide-sm">${t.region}</td><td class="num">${rec(t)}</td><td class="num"><b>${fmt(t.rating)}</b></td>
+    <td class="num hide-sm">${fmt(t.sos)}</td><td class="num">${Math.round(t.proj_w)}-${Math.round(t.proj_l)}</td><td class="hide-sm">${l5(t.last5)}</td><td class="num">${t.rank_state}</td></tr>`).join("");
+  $("#view").innerHTML=`<div class="card"><h2>Power Rankings <small>${esc(filterLabel())} · ${list.length} teams</small></h2>
+    <div class="scroll">${list.length?`<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`:`<div class="empty">No teams match these filters.</div>`}</div></div>`;
+  document.querySelectorAll("th[data-sort]").forEach(th=>th.addEventListener("click",()=>{
+    const k=th.dataset.sort==="rk"?"rating":th.dataset.sort;
+    if(S.sort===k) S.dir=-S.dir; else {S.sort=k;S.dir=(k==="school"||k==="district"||k==="division")?1:-1;}
+    writeHash();}));
+}
+
+function gameCard(D,gm){
+  const H=D.teams[gm.h],A=D.teams[gm.a];const fin=gm.hs!=null;
+  const row=(t,s,lost,site)=>`<div class="row${lost?" lost":""}"><span>${teamLink(t)} <span class="sub">${t.member?`${rec(t)} · D-${t.division}`:"out of state"}</span>${site}</span><span class="score">${s==null?"":s}</span></div>`;
+  let meta;
+  const pr=predict(D,gm);
+  if(fin){const favWon=(pr.spread>=0)===(gm.hs>gm.as);const fp=Math.max(pr.p,1-pr.p);
+    meta=`<span>Final</span><span>${favWon?"Favorite won":"Upset"} (pregame ${Math.round(fp*100)}%)</span>`;}
+  else{const homeFav=pr.spread>=0;const fav=homeFav?H:A;const p=homeFav?pr.p:1-pr.p;
+    meta=`<span>Projection: ${esc(fav.school)} by ${Math.abs(pr.spread).toFixed(1)}</span><span><span class="prob"><i style="width:${Math.round(p*100)}%"></i></span> ${Math.round(p*100)}%</span>`;}
+  return `<div class="game">${row(A,gm.as,fin&&gm.as<gm.hs,gm.n?"":"")}${row(H,gm.hs,fin&&gm.hs<gm.as,gm.n?` <span class="chip">neutral</span>`:` <span class="chip">home</span>`)}<div class="meta">${meta}</div></div>`;
+}
+function viewScores(D){
+  const filtered=d=>(D.byDate[d]||[]).filter(gm=>match(D.teams[gm.h])||match(D.teams[gm.a]));
+  const days=D.dates.filter(d=>filtered(d).length);
+  if(!S.d) S.d=days.filter(d=>d<=D.asof).pop()||days[0]||D.asof;
+  const list=filtered(S.d);
+  const prev=days.filter(d=>d<S.d).pop(),next=days.find(d=>d>S.d);
+  $("#view").innerHTML=`<div class="card"><h2><span class="datenav">
+      <button ${prev?"":"disabled"} id="prev">&lsaquo;</button><span>${niceDate(S.d)}</span><button ${next?"":"disabled"} id="next">&rsaquo;</button>
+      <button id="today">Latest</button></span><small>${esc(filterLabel())} · ${list.length} games</small></h2>
+    ${list.length?`<div class="games">${list.map(gm=>gameCard(D,gm)).join("")}</div>`:`<div class="empty">No games on this date for these filters.</div>`}</div>`;
+  if(prev)$("#prev").onclick=()=>{S.d=prev;writeHash();};
+  if(next)$("#next").onclick=()=>{S.d=next;writeHash();};
+  $("#today").onclick=()=>{S.d=days.filter(d=>d<=D.asof).pop()||"";writeHash();};
+}
+
+function viewTeam(D){
+  const t=D.teams[S.t];
+  if(!t){$("#view").innerHTML=`<div class="card"><div class="empty">Team not found.</div></div>`;return;}
+  const sched=(D.byTeam[t.team_id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const rows=sched.map(gm=>{
+    const home=gm.h===t.team_id;const o=D.teams[home?gm.a:gm.h];const pr=predict(D,gm);
+    const myP=home?pr.p:1-pr.p,mySpread=home?pr.spread:-pr.spread;
+    let res;
+    if(gm.hs!=null){const me=home?gm.hs:gm.as,them=home?gm.as:gm.hs;const W=me>them;res=`<span class="${W?"W":"L"}">${W?"W":"L"}</span> ${me}-${them}`;}
+    else res=`<span class="sub">${Math.round(myP*100)}% · ${mySpread>=0?"by "+mySpread.toFixed(1):"dog "+(-mySpread).toFixed(1)}</span>`;
+    const site=gm.n?"N":home?"vs":"@";
+    return `<tr><td>${niceDate(gm.date)}</td><td>${site}</td><td>${teamLink(o)} <span class="sub">${o.member?`${rec(o)} · D-${o.division} · #${o.rank_state}`:"out of state"}</span></td><td class="num">${fmt(o.rating)}</td><td>${res}</td></tr>`;
+  }).join("");
+  const mates=Object.values(D.teams).filter(x=>x.member&&x.district===t.district&&x.division===t.division).sort((a,b)=>b.rating-a.rating);
+  const mateRows=mates.map((m,i)=>`<tr${m.team_id===t.team_id?' style="background:var(--accent-soft)"':""}><td class="num">${i+1}</td><td>${teamLink(m)}</td><td class="num">${rec(m)}</td><td class="num">${fmt(m.rating)}</td><td class="num">${Math.round(m.proj_w)}-${Math.round(m.proj_l)}</td></tr>`).join("");
+  const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $("#view").innerHTML=`<div class="card"><h2>${esc(t.school)} <small>${t.member?`Division ${t.division} · ${esc(t.dab)} DAB · ${esc(t.district)} · Region ${t.region} · ${esc(t.conference)}`:"Out-of-state opponent"}</small></h2>
+    <div class="hero">${stat("Record",`${rec(t)}${t.conf_w+t.conf_l?` <span class="sub">(${t.conf_w}-${t.conf_l} conf)</span>`:""}`)}
+      ${stat("Power rating",fmt(t.rating))}
+      ${t.member?stat("Rank",`#${t.rank_state} <span class="sub">state · #${t.rank_division} D-${t.division} · #${t.rank_district} district</span>`):""}
+      ${stat("Schedule strength",fmt(t.sos))}${stat("Projected record",`${Math.round(t.proj_w)}-${Math.round(t.proj_l)}`)}
+      ${stat("Points for / against",`${t.ppg??""} <span class="sub">/ ${t.opp_ppg??""}</span>`)}</div></div>
+  <div class="card"><h2>Schedule <small>results, and win chances for games not played yet</small></h2><div class="scroll"><table>
+    <thead><tr><th>Date</th><th></th><th>Opponent</th><th class="num">Opp rating</th><th>Result / projection</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  ${t.member?`<div class="card"><h2>${esc(t.district)} <small>by power rating</small></h2><div class="scroll"><table>
+    <thead><tr><th class="num">#</th><th>Team</th><th class="num">W-L</th><th class="num">Rating</th><th class="num">Proj</th></tr></thead><tbody>${mateRows}</tbody></table></div></div>`:""}`;
+}
+
+function viewAbout(D){
+  $("#view").innerHTML=`<div class="card"><h2>How It Works</h2><div class="about">
+  <p><b>Power rating.</b> Points better or worse than an average Ohio team, on a neutral floor. A +10 team is expected to beat a 0 team by about 10. It comes from every final score: each game's margin is compared with what the two teams' ratings predicted, and the ratings are solved so the misses are as small as possible across the whole state at once. That's how a D-VII team that only plays small schools still lands on the same scale as D-I.</p>
+  <p><b>Running up the score doesn't help.</b> Margins count up to ${D.model.margin_cap} points. A 60-point win counts the same as a ${D.model.margin_cap}-point win.</p>
+  <p><b>Home court</b> is estimated from the data (currently ${fmt(D.model.hca)} points). <b>Early season</b>, ratings lean toward each division's average until a team has enough games to stand on its own.</p>
+  <p><b>Win chances</b> come from the rating gap: the bigger the gap, the more lopsided. Game-to-game swing is about ${D.model.sigma.toFixed(1)} points, so a 5-point favorite wins roughly ${Math.round(phi(5/D.model.sigma)*100)}% of the time.</p>
+  <p><b>Projected record</b> is current wins plus the sum of win chances in remaining games.</p>
+  <p><b>Not the RPI.</b> The OHSAA seeds the tournament with the MaxPreps RPI, which only looks at wins, losses and opponents' records. This rating is built to predict games. They'll disagree, and that's the point.</p>
+  <p>Unofficial and not affiliated with the OHSAA or MaxPreps.</p></div></div>`;
+}
+
+function render(){
+  const D=DATA[S.g];
+  if(!D){$("#view").innerHTML=`<div class="card"><div class="empty">No data loaded.</div></div>`;return;}
+  document.querySelectorAll("#gender button").forEach(b=>b.classList.toggle("on",b.dataset.g===S.g));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.v||(S.v==="team"&&b.dataset.v==="rankings")));
+  $("#demo").hidden=!D.synthetic;
+  syncFilters(D);
+  ({rankings:viewRankings,scores:viewScores,team:viewTeam,about:viewAbout}[S.v]||viewRankings)(D);
+  $("#foot").textContent=`Ratings through ${niceDate(D.asof)} · ${D.model.n_games} games · home court ${fmt(D.model.hca)} · game-to-game swing ${D.model.sigma.toFixed(1)} pts`;
+}
+readHash();render();
+})();
+</script>
+</body>
+</html>
